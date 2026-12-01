@@ -1,6 +1,6 @@
 # Small Business Repair Shop Service Tracking
 
-**CSE 5720 — Project 2 | Group 10**
+**CSE 5720 - Project 2 | Group 10**
 
 A database-backed web application for an electronics repair shop. The application builds on the Group 10 Project 1 PostgreSQL database to help staff find repair tickets and create a service ticket for an existing device.
 
@@ -8,18 +8,20 @@ A database-backed web application for an electronics repair shop. The applicatio
 
 ```text
 Small-Business-Repair-Shop-Service-Tracking/
-├── README.md                 # Common project overview and setup
+├── README.md
+├── .gitignore
 ├── backend/
-│   ├── main.py               # FastAPI application and API endpoints
-│   ├── requirements.txt      # Python dependencies
-│   ├── .env.example          # Database connection template
-│   ├── .gitignore            # Excludes local credentials and temporary files
-│   └── README.md             # Detailed backend setup and testing
+│   ├── main.py
+│   └── requirements.txt
 └── Frontend/
-    └── README.md             # Placeholder for frontend work
+    ├── index.html
+    ├── styles.css
+    ├── app.js
+    ├── config.js
+    └── README.md
 ```
 
-The final database scripts and frontend implementation are not yet included in this folder. Add the team's approved files and update this README when they become available.
+The final Project 2 database scripts are not yet included. Obtain the team's approved schema and seed scripts before setting up that database.
 
 ## Team roles
 
@@ -39,7 +41,7 @@ The final database scripts and frontend implementation are not yet included in t
 
 - **Database:** PostgreSQL.
 - **Backend:** Python, FastAPI, and Psycopg.
-- **Frontend:** To be supplied by David; technology and startup instructions are to be confirmed.
+- **Frontend:** HTML, CSS, and JavaScript.
 
 ## Setup
 
@@ -58,12 +60,22 @@ cd backend
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-cp .env.example .env
+export DATABASE_URL='postgresql://USER:PASSWORD@localhost:5432/DATABASE'
 ```
 
-Edit `backend/.env` with the PostgreSQL connection details and any frontend origin you need. Keep the real `.env` private. See [backend/README.md](backend/README.md) for Windows commands and full instructions.
+Replace the connection placeholders with your local database details. On Windows PowerShell, from the project root:
 
-Start the API:
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+$env:DATABASE_URL = 'postgresql://USER:PASSWORD@localhost:5432/DATABASE'
+.\.venv\Scripts\python.exe -m uvicorn main:app --reload
+```
+
+The backend also reads a local `.env` file. Keep passwords and local connection files out of Git.
+
+On macOS or Linux, start the API after activating the environment:
 
 ```bash
 uvicorn main:app --reload
@@ -73,7 +85,13 @@ Open the API documentation at `http://127.0.0.1:8000/docs`. The health endpoint 
 
 ### 3. Set up the frontend
 
-David's frontend files and startup instructions have not yet been provided. After they are added to `Frontend/`, follow their instructions and confirm the configured backend URL and allowed frontend origin with Utsav.
+In another terminal, from the project root:
+
+```bash
+python -m http.server 5173 --bind 127.0.0.1 --directory Frontend
+```
+
+Use `python3` if needed on macOS or Linux. Open [http://localhost:5173](http://localhost:5173). The interface connects to `http://127.0.0.1:8000`, configured in `Frontend/config.js`. The backend's default allowed origins include `http://localhost:5173`. See [Frontend/README.md](Frontend/README.md) for page controls and connection settings.
 
 ## Backend API
 
@@ -94,7 +112,7 @@ Example request body:
 }
 ```
 
-The `device_id` must exist in the database. A successful creation returns a ticket ID and status. See the backend README for validation, responses, and examples.
+The `device_id` must exist in the database. A successful creation returns a ticket ID and status. The API documentation at `/docs` lists request fields and responses.
 
 ## Testing and evidence
 
@@ -113,4 +131,4 @@ The complete team submission requires the final report, database package, backen
 
 ## Current status and limitations
 
-The backend is based on the Project 1 submission. Its Python syntax was checked, but it has not been verified against the final Project 2 database or connected to the final frontend. The team must run and document the required end-to-end tests before submission.
+The backend uses the Project 1 schema. The frontend supports ticket search, status filtering, and ticket creation through the existing endpoints. It does not add customers or devices, assign technicians, or change ticket status. The team still needs to verify the application against the final Project 2 database before submission.

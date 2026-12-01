@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Repair shop | Service tracking</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-content">
+      <a class="brand" href="#tickets">Repair shop <span>Service tracking</span></a>
+      <nav aria-label="Main navigation">
+        <a href="#tickets" id="tickets-link" aria-current="page">Tickets</a>
+        <a href="#new-ticket" id="new-ticket-link">New ticket</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section id="tickets-page" aria-labelledby="tickets-heading">
+      <div class="page-heading">
+        <div>
+          <h1 id="tickets-heading">Repair tickets</h1>
+          <p>Find a repair and check its current status.</p>
+        </div>
+        <a class="button primary" href="#new-ticket">New ticket</a>
+      </div>
+
+      <form id="search-form" class="filters">
+        <div class="field search-field">
+          <label for="search">Search tickets</label>
+          <input id="search" name="search" type="search" maxlength="100" placeholder="Customer, brand, model, or problem">
+        </div>
+        <div class="field">
+          <label for="status">Status</label>
+          <select id="status" name="status">
+            <option value="">All statuses</option>
+            <option value="received">Received</option>
+            <option value="diagnosing">Diagnosing</option>
+            <option value="waiting_for_parts">Waiting for parts</option>
+            <option value="in_repair">In repair</option>
+            <option value="ready_for_pickup">Ready for pickup</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+        <button class="primary" type="submit">Search</button>
+        <button id="clear-filters" type="button">Clear</button>
+      </form>
+
+      <div class="list-heading">
+        <p id="ticket-count" role="status" aria-live="polite">Loading tickets...</p>
+        <button id="refresh-tickets" type="button">Refresh</button>
+      </div>
+      <div id="tickets-error" class="notice error" role="alert" hidden></div>
+      <p id="tickets-empty" class="empty-state" hidden>No tickets found. Try a different search or status.</p>
+      <div id="ticket-table-wrapper" class="table-wrapper" role="region" aria-label="Repair tickets" tabindex="0" hidden>
+        <table>
+          <caption class="sr-only">Repair tickets, newest first</caption>
+          <thead>
+            <tr>
+              <th scope="col">Ticket</th>
+              <th scope="col">Customer</th>
+              <th scope="col">Device</th>
+              <th scope="col">Problem</th>
+              <th scope="col">Priority</th>
+              <th scope="col">Status</th>
+              <th scope="col">Opened</th>
+            </tr>
+          </thead>
+          <tbody id="ticket-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="new-ticket-page" aria-labelledby="new-ticket-heading" hidden>
+      <div class="page-heading">
+        <div>
+          <h1 id="new-ticket-heading">New repair ticket</h1>
+          <p>Select an existing device and describe the problem.</p>
+        </div>
+      </div>
+      <div class="form-panel">
+        <p id="devices-message" role="status" aria-live="polite">Loading devices...</p>
+        <button id="retry-devices" type="button" hidden>Reload devices</button>
+        <div id="create-error" class="notice error" role="alert" hidden></div>
+        <div id="create-success" class="notice success" role="status" hidden>
+          <p id="success-text"></p>
+          <a href="#tickets" id="view-created-ticket">View tickets</a>
+        </div>
+
+        <form id="ticket-form">
+          <fieldset id="ticket-fields" disabled>
+            <legend class="sr-only">Ticket details</legend>
+            <div class="field">
+              <label for="device">Customer and device <span class="required">(required)</span></label>
+              <select id="device" name="device_id" required>
+                <option value="">Select a device</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="problem">Problem description <span class="required">(required)</span></label>
+              <textarea id="problem" name="problem_description" rows="5" required placeholder="Describe what needs repair."></textarea>
+            </div>
+            <div class="field priority-field">
+              <label for="priority">Priority</label>
+              <select id="priority" name="priority">
+                <option value="low">Low</option>
+                <option value="normal" selected>Normal</option>
+                <option value="high">High</option>
+                <option value="urgent">Urgent</option>
+              </select>
+            </div>
+            <p class="form-note">New tickets start with a status of Received.</p>
+            <div class="form-actions">
+              <button id="create-ticket" class="primary" type="submit">Create ticket</button>
+              <a href="#tickets">Back to tickets</a>
+            </div>
+          </fieldset>
+        </form>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
