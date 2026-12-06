@@ -1,134 +1,223 @@
 # Small Business Repair Shop Service Tracking
 
-**CSE 5720 - Project 2 | Group 10**
+**CSE 5720 Database Systems — Project 2 | Group 10**
 
-A database-backed web application for an electronics repair shop. The application builds on the Group 10 Project 1 PostgreSQL database to help staff find repair tickets and create a service ticket for an existing device.
+A database-backed web application for an electronics repair shop. Staff can view and search repair tickets, filter by status, and create a ticket for an existing device. The project extends the team's Project 1 PostgreSQL database.
 
 ## Project structure
 
 ```text
 Small-Business-Repair-Shop-Service-Tracking/
-├── README.md
-├── .gitignore
+├── database/
+│   ├── 01_schema.sql        # Tables, constraints, and view
+│   └── 02_seed.sql          # Synthetic sample data
 ├── backend/
-│   ├── main.py
-│   └── requirements.txt
-└── Frontend/
-    ├── index.html
-    ├── styles.css
-    ├── app.js
-    ├── config.js
-    └── README.md
+│   ├── main.py              # FastAPI application
+│   ├── requirements.txt     # Python dependencies
+│   └── .env                 # Each teammate creates this locally; do not commit
+├── frontend/                # Use the folder name in your checkout
+│   ├── index.html
+│   ├── styles.css
+│   ├── config.js
+│   └── app.js
+├── .gitignore
+└── README.md                # All project setup instructions
 ```
 
-The final Project 2 database scripts are not yet included. Obtain the team's approved schema and seed scripts before setting up that database.
+The folder might be named `Frontend` with a capital F in your checkout. Use the exact name on your computer. Additional database scripts for indexes, queries, and tests should be added when the database team supplies them.
 
 ## Team roles
 
-- **Omar:** Requirements, report, and submission coordination.
-- **Utsav:** Backend API, database integration, backend testing, and setup documentation.
-- **David:** Frontend screens and frontend integration.
-- **Kishan:** Database design, PostgreSQL scripts, SQL queries, and indexing.
-
-## How the application works
-
-1. Staff use the frontend to search repair tickets or submit a ticket for an existing device.
-2. The frontend sends the request to the backend API.
-3. The backend validates the request and communicates with PostgreSQL using parameterized SQL.
-4. The API returns ticket information, a new ticket ID, or an error for the frontend to display.
+- **Omar:** requirements and report.
+- **Utsav:** backend, database connection, and integration.
+- **David:** frontend.
+- **Kishan:** database design and SQL.
 
 ## Technologies
 
-- **Database:** PostgreSQL.
-- **Backend:** Python, FastAPI, and Psycopg.
-- **Frontend:** HTML, CSS, and JavaScript.
+- PostgreSQL for the database.
+- Python and FastAPI for the backend.
+- HTML, CSS, and JavaScript for the frontend.
 
-## Setup
+The frontend communicates with the backend API; the backend connects to PostgreSQL. Each teammate can run a separate local database using the same schema and sample data.
 
-### 1. Set up the database
+## Requirements
 
-Install PostgreSQL and create a separate project database. Obtain Kishan's final Project 2 schema and seed scripts and run them in the order he provides. The current backend was built against the Project 1 schema and must be checked against the final Project 2 database before use.
+- PostgreSQL server, running locally or otherwise accessible to you.
+- pgAdmin or the `psql` command-line client.
+- Python 3.9 or later and pip.
+- A web browser and Git.
 
-The Project 1 schema script drops and recreates project tables. Run it only in a separate test database if your team chooses to use it as a starting point.
+pgAdmin is a database management tool; it must connect to a running PostgreSQL server. The frontend is plain HTML/CSS/JavaScript, so React and npm are not needed to run it.
 
-### 2. Set up and start the backend
+## 1. Get the project
 
-From the project root on macOS or Linux:
+If you have not already cloned the repository:
+
+```bash
+git clone https://github.com/Utsav-Dharani/Small-Business-Repair-Shop-Service-Tracking.git
+cd Small-Business-Repair-Shop-Service-Tracking
+```
+
+For an existing checkout, update your project from the appropriate team branch after checking for local changes:
+
+```bash
+git status
+```
+
+## 2. Set up your own PostgreSQL database
+
+Each person must use **their own database connection details**. Your host, port, PostgreSQL username, and password depend on your installation. A local PostgreSQL server commonly uses port `5432`; use the actual port configured on your system. Utsav's separate Postgres.app server uses `5433`.
+
+### Option A: pgAdmin
+
+1. Start your PostgreSQL server.
+2. Open pgAdmin and connect to your server using your PostgreSQL host, port, username, and password if required.
+3. Right-click **Databases → Create → Database**. Name the new database:
+
+   ```text
+   repair_shop_project2
+   ```
+
+4. If creation fails due to an ICU/libc locale-provider mismatch, select `template0` in the database creation settings and retry with your intended locale provider.
+5. Right-click `repair_shop_project2` and open **Query Tool**.
+6. Open and execute `database/01_schema.sql`. Check the Messages tab for success.
+7. Open and execute `database/02_seed.sql` in the same database. Check for success.
+
+**Use a new, empty database.** The scripts are intended to run once; the seed relies on IDs assigned in insert order. If a script fails, stop and inspect the error and transaction state before retrying. Do not delete an existing database or rerun the seed without checking first.
+
+### Option B: Terminal
+
+From the project root, replace `YOUR_DB_USER` and `5432` with your PostgreSQL username and port:
+
+```bash
+createdb -h localhost -p 5432 -U YOUR_DB_USER repair_shop_project2
+psql -h localhost -p 5432 -U YOUR_DB_USER -d repair_shop_project2 -v ON_ERROR_STOP=1 -f database/01_schema.sql
+psql -h localhost -p 5432 -U YOUR_DB_USER -d repair_shop_project2 -v ON_ERROR_STOP=1 -f database/02_seed.sql
+```
+
+The PostgreSQL tools must be available in your PATH. Your installation may ask for a password. Use port `5433` in all three commands if that is your server's actual port.
+
+### Verify the database
+
+In pgAdmin's Query Tool for `repair_shop_project2`, run:
+
+```sql
+SELECT COUNT(*) AS device_count FROM device;
+SELECT COUNT(*) AS ticket_count FROM service_ticket;
+```
+
+Immediately after loading the supplied seed into an empty database, expect **10 devices** and **20 tickets**. The ticket count increases when you create test tickets.
+
+## 3. Configure the backend connection
+
+From the project root, create and activate a virtual environment.
+
+**macOS / Linux:**
 
 ```bash
 cd backend
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-export DATABASE_URL='postgresql://USER:PASSWORD@localhost:5432/DATABASE'
 ```
 
-Replace the connection placeholders with your local database details. On Windows PowerShell, from the project root:
+**Windows PowerShell:**
 
 ```powershell
 cd backend
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-$env:DATABASE_URL = 'postgresql://USER:PASSWORD@localhost:5432/DATABASE'
-.\.venv\Scripts\python.exe -m uvicorn main:app --reload
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
-The backend also reads a local `.env` file. Keep passwords and local connection files out of Git.
+Create a file named `.env` inside `backend/` if it does not exist. If an `.env.example` file is provided, you may copy it as a starting point. **Do not overwrite an existing `.env`** without checking its contents.
 
-On macOS or Linux, start the API after activating the environment:
+Set the connection to **your own** PostgreSQL server:
+
+```env
+DATABASE_URL=postgresql://YOUR_DB_USER:YOUR_DB_PASSWORD@localhost:5432/repair_shop_project2
+FRONTEND_ORIGINS=http://localhost:3000,http://localhost:5173
+```
+
+Replace the username, password, host, and port to match your database. If your local server allows passwordless authentication, omit the colon and password. For example, a local Postgres.app user on port 5433 can use:
+
+```env
+DATABASE_URL=postgresql://YOUR_MAC_USERNAME@localhost:5433/repair_shop_project2
+FRONTEND_ORIGINS=http://localhost:3000,http://localhost:5173
+```
+
+These are examples; do not copy another person's username or password. URL-encode reserved characters in URL usernames and passwords. Never commit or share a real `.env`; ensure `.gitignore` excludes it.
+
+## 4. Start the backend
+
+With the virtual environment active, from the `backend` folder run:
 
 ```bash
-uvicorn main:app --reload
+python -m uvicorn main:app --reload
 ```
 
-Open the API documentation at `http://127.0.0.1:8000/docs`. The health endpoint confirms that the API process is running; use a database-backed endpoint to check the database connection.
+Keep this terminal open. Visit http://127.0.0.1:8000/docs and test:
 
-### 3. Set up the frontend
+1. `GET /api/health` — confirms the API process is running, but does not check the database.
+2. `GET /api/devices` — should return the devices from your database with status 200.
+3. `GET /api/tickets` — should return the ticket list.
 
-In another terminal, from the project root:
+If you change `.env`, stop and restart the backend. If an old `DATABASE_URL` is set in your shell, it can take precedence over `.env`; remove the old environment variable in that shell before restarting.
+
+## 5. Start the frontend
+
+Keep the backend running. Open a **second terminal** and go to the frontend folder using its actual capitalization:
 
 ```bash
-python -m http.server 5173 --bind 127.0.0.1 --directory Frontend
+cd frontend
+python3 -m http.server 5173 --bind 127.0.0.1
 ```
 
-Use `python3` if needed on macOS or Linux. Open [http://localhost:5173](http://localhost:5173). The interface connects to `http://127.0.0.1:8000`, configured in `Frontend/config.js`. The backend's default allowed origins include `http://localhost:5173`. See [Frontend/README.md](Frontend/README.md) for page controls and connection settings.
+On Windows, use `python -m http.server 5173 --bind 127.0.0.1`. Open **http://localhost:5173**. The command above assumes you started from the project root; use `cd Frontend` if that is the actual folder name.
 
-## Backend API
+`config.js` points to the backend at `http://127.0.0.1:8000`. If the frontend URL changes, add the exact browser origin to `FRONTEND_ORIGINS` in `backend/.env`, then restart the backend. `http://localhost:5173` and `http://127.0.0.1:5173` are different origins. Open the frontend through the local server rather than directly opening `index.html`.
+
+## 6. Test the complete application
+
+1. On **Tickets**, confirm records load; search by customer or device and filter by status.
+2. Search for a value that doesn't exist and confirm the empty-results message.
+3. On **New ticket**, select an existing device, enter a description and priority, then submit.
+4. Confirm the success message shows a ticket ID and the ticket appears in the list.
+5. In PostgreSQL, check the new ticket and its initial `status_history` entry.
+6. Test missing/invalid input, a nonexistent device, and an isolated handled database error. Verify frontend loading, empty, success, and error states.
+
+Creating a ticket writes to your local database. Save actual screenshots or results for the report; do not label unperformed tests as passed.
+
+## API endpoints
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
 | GET | `/api/health` | Check that the API process is running. |
-| GET | `/api/devices` | List existing devices for ticket creation. |
-| GET | `/api/tickets` | Retrieve tickets; optionally filter by `status` or search with `search`. |
-| POST | `/api/tickets` | Create a service ticket for an existing device. |
+| GET | `/api/devices` | List devices and their customers. |
+| GET | `/api/tickets` | List tickets; supports `search` and `status` filters. |
+| POST | `/api/tickets` | Create a ticket for an existing device. |
 
-Example request body:
+Example POST body:
 
 ```json
 {
   "device_id": 1,
-  "problem_description": "The screen is cracked",
+  "problem_description": "Screen is cracked",
   "priority": "high"
 }
 ```
 
-The `device_id` must exist in the database. A successful creation returns a ticket ID and status. The API documentation at `/docs` lists request fields and responses.
+Valid priorities: `low`, `normal`, `high`, `urgent`. The new ticket uses the database's default status, and the backend creates its initial status-history record in the same transaction.
 
-## Testing and evidence
+## Common issues
 
-Use synthetic data and record actual results. At minimum:
+- **PostgreSQL port is in use:** Use your existing server if authorized, or configure a separate server on a free port. Update your `.env` accordingly.
+- **Password authentication failed:** Check the PostgreSQL username, password, host, and port. Your pgAdmin account is not necessarily your database user.
+- **API returns 500:** Check the running server, database name, tables, seed data, and backend logs. Do not share credentials.
+- **Frontend cannot load tickets:** Confirm both servers are running, the backend URL in `config.js`, and the exact allowed frontend origin.
+- **SQL fails:** Ensure you're connected to the correct new, empty database and run schema before seed. Review errors before retrying.
 
-- Verify a successful ticket read, filtering/search, and a no-match result.
-- Create a ticket and verify its ID and database record.
-- Check missing and invalid input, a nonexistent device, and a handled database error.
-- Verify frontend loading, empty, success, and error states once the frontend is available.
-- Run Kishan's database integrity and index tests and capture the observed query plan.
-- Test the complete setup from these instructions on a clean test database.
+## Project deliverables
 
-## Project 2 deliverables
-
-The complete team submission requires the final report, database package, backend, frontend, recorded demo, and class presentation. The report should cover the revised database design, functional dependencies and normalization, indexes, query explanations, testing, limitations, and AI provenance. The final submission should document AI use and the team's review and verification.
-
-## Current status and limitations
-
-The backend uses the Project 1 schema. The frontend supports ticket search, status filtering, and ticket creation through the existing endpoints. It does not add customers or devices, assign technicians, or change ticket status. The team still needs to verify the application against the final Project 2 database before submission.
+The complete submission includes the report, schema and synthetic data, indexes, SQL query and integrity-test scripts, backend, frontend, recorded demonstration, and class presentation. The report should explain functional dependencies, normalization, indexing and observed EXPLAIN output, tests, limitations, and AI provenance. Add the final database scripts when available.
