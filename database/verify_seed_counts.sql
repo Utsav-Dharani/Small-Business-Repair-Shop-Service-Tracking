@@ -1,5 +1,4 @@
--- Run immediately after 01_schema.sql and 02_seed.sql in the new project database.
--- Export the eight result rows from pgAdmin as evidence/seed_counts.csv.
+
 WITH counts (table_name, expected_rows, actual_rows) AS (
     VALUES
         ('customer',           8, (SELECT count(*) FROM public.customer)),
