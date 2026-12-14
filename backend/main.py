@@ -1,12 +1,3 @@
-"""
-Repair Shop Service Tracking API
-
-Group 10 - CSE 5720 Project 2
-Backend: Utsav Dharani
-
-This API is based on the Project 1 PostgreSQL schema.
-"""
-
 import logging
 import os
 from contextlib import asynccontextmanager

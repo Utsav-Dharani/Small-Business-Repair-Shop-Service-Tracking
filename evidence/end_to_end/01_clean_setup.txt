@@ -1,0 +1,211 @@
+===== database/01_schema.sql
+BEGIN
+CREATE DOMAIN
+CREATE DOMAIN
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE VIEW
+COMMIT
+===== database/02_seed.sql
+BEGIN
+INSERT 0 8
+INSERT 0 10
+INSERT 0 5
+INSERT 0 8
+INSERT 0 20
+INSERT 0 21
+INSERT 0 26
+INSERT 0 63
+COMMIT
+===== database/03_indexes.sql
+CREATE INDEX
+CREATE INDEX
+ANALYZE
+ANALYZE
+    table_name     |        index_name         |       created_by        | index_type | index_size |                                                         definition                                                          
+-------------------+---------------------------+-------------------------+------------+------------+-----------------------------------------------------------------------------------------------------------------------------
+ customer          | pk_customer               | automatic (PRIMARY KEY) | btree      | 16 kB      | CREATE UNIQUE INDEX pk_customer ON public.customer USING btree (customer_id)
+ device            | pk_device                 | automatic (PRIMARY KEY) | btree      | 16 kB      | CREATE UNIQUE INDEX pk_device ON public.device USING btree (device_id)
+ part              | pk_part                   | automatic (PRIMARY KEY) | btree      | 16 kB      | CREATE UNIQUE INDEX pk_part ON public.part USING btree (part_id)
+ service_ticket    | pk_service_ticket         | automatic (PRIMARY KEY) | btree      | 16 kB      | CREATE UNIQUE INDEX pk_service_ticket ON public.service_ticket USING btree (ticket_id)
+ status_history    | pk_status_history         | automatic (PRIMARY KEY) | btree      | 16 kB      | CREATE UNIQUE INDEX pk_status_history ON public.status_history USING btree (history_id)
+ technician        | pk_technician             | automatic (PRIMARY KEY) | btree      | 16 kB      | CREATE UNIQUE INDEX pk_technician ON public.technician USING btree (technician_id)
+ ticket_assignment | pk_ticket_assignment      | automatic (PRIMARY KEY) | btree      | 16 kB      | CREATE UNIQUE INDEX pk_ticket_assignment ON public.ticket_assignment USING btree (ticket_id, technician_id)
+ ticket_part       | pk_ticket_part            | automatic (PRIMARY KEY) | btree      | 16 kB      | CREATE UNIQUE INDEX pk_ticket_part ON public.ticket_part USING btree (ticket_id, part_id)
+ customer          | uq_customer_email         | automatic (UNIQUE)      | btree      | 16 kB      | CREATE UNIQUE INDEX uq_customer_email ON public.customer USING btree (email)
+ device            | uq_device_serial          | automatic (UNIQUE)      | btree      | 16 kB      | CREATE UNIQUE INDEX uq_device_serial ON public.device USING btree (serial_number)
+ part              | uq_part_name              | automatic (UNIQUE)      | btree      | 16 kB      | CREATE UNIQUE INDEX uq_part_name ON public.part USING btree (part_name)
+ status_history    | uq_history_ticket_time    | automatic (UNIQUE)      | btree      | 16 kB      | CREATE UNIQUE INDEX uq_history_ticket_time ON public.status_history USING btree (ticket_id, changed_at)
+ technician        | uq_technician_email       | automatic (UNIQUE)      | btree      | 16 kB      | CREATE UNIQUE INDEX uq_technician_email ON public.technician USING btree (email)
+ service_ticket    | idx_ticket_status_opened  | added in 03_indexes.sql | btree      | 16 kB      | CREATE INDEX idx_ticket_status_opened ON public.service_ticket USING btree (current_status, opened_at DESC, ticket_id DESC)
+ ticket_assignment | idx_assignment_technician | added in 03_indexes.sql | btree      | 16 kB      | CREATE INDEX idx_assignment_technician ON public.ticket_assignment USING btree (technician_id)
+(15 rows)
+
+                                                               QUERY PLAN                                                                
+-----------------------------------------------------------------------------------------------------------------------------------------
+ Sort  (cost=15.23..15.23 rows=3 width=643) (actual time=0.018..0.019 rows=3.00 loops=1)
+   Sort Key: t.opened_at DESC, t.ticket_id DESC
+   Sort Method: quicksort  Memory: 25kB
+   Buffers: shared hit=6
+   ->  Nested Loop  (cost=1.43..15.20 rows=3 width=643) (actual time=0.014..0.016 rows=3.00 loops=1)
+         Buffers: shared hit=6
+         ->  Hash Join  (cost=1.29..13.75 rows=3 width=429) (actual time=0.009..0.010 rows=3.00 loops=1)
+               Hash Cond: (d.device_id = t.device_id)
+               Buffers: shared hit=2
+               ->  Seq Scan on device d  (cost=0.00..11.50 rows=150 width=362) (actual time=0.004..0.004 rows=10.00 loops=1)
+                     Buffers: shared hit=1
+               ->  Hash  (cost=1.25..1.25 rows=3 width=71) (actual time=0.004..0.004 rows=3.00 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                     Buffers: shared hit=1
+                     ->  Seq Scan on service_ticket t  (cost=0.00..1.25 rows=3 width=71) (actual time=0.002..0.003 rows=3.00 loops=1)
+                           Filter: ((current_status)::text = 'waiting_for_parts'::text)
+                           Rows Removed by Filter: 17
+                           Buffers: shared hit=1
+         ->  Index Scan using pk_customer on customer c  (cost=0.14..0.48 rows=1 width=222) (actual time=0.001..0.001 rows=1.00 loops=3)
+               Index Cond: (customer_id = d.customer_id)
+               Index Searches: 3
+               Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=98 read=1
+ Planning Time: 0.260 ms
+ Execution Time: 0.030 ms
+(26 rows)
+
+SET
+                                                                        QUERY PLAN                                                                         
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop  (cost=0.42..30.21 rows=3 width=643) (actual time=0.019..0.022 rows=3.00 loops=1)
+   Buffers: shared hit=9 read=1
+   ->  Nested Loop  (cost=0.28..28.77 rows=3 width=429) (actual time=0.015..0.017 rows=3.00 loops=1)
+         Buffers: shared hit=5 read=1
+         ->  Index Scan using idx_ticket_status_opened on service_ticket t  (cost=0.14..8.19 rows=3 width=71) (actual time=0.013..0.013 rows=3.00 loops=1)
+               Index Cond: ((current_status)::text = 'waiting_for_parts'::text)
+               Index Searches: 1
+               Buffers: shared hit=1 read=1
+         ->  Index Scan using pk_device on device d  (cost=0.14..6.83 rows=1 width=362) (actual time=0.001..0.001 rows=1.00 loops=3)
+               Index Cond: (device_id = t.device_id)
+               Index Searches: 3
+               Buffers: shared hit=4
+   ->  Index Scan using pk_customer on customer c  (cost=0.14..0.48 rows=1 width=222) (actual time=0.001..0.001 rows=1.00 loops=3)
+         Index Cond: (customer_id = d.customer_id)
+         Index Searches: 3
+         Buffers: shared hit=4
+ Planning Time: 0.081 ms
+ Execution Time: 0.030 ms
+(18 rows)
+
+RESET
+ enable_seqscan 
+----------------
+ on
+(1 row)
+
+===== database/verify_seed_counts.sql
+       database_name        |          checked_at           |    table_name     | expected_rows | actual_rows | result 
+----------------------------+-------------------------------+-------------------+---------------+-------------+--------
+ repair_shop_project2_clean | 2026-12-13 18:20:25.032427-08 | customer          |             8 |           8 | MATCH
+ repair_shop_project2_clean | 2026-12-13 18:20:25.032427-08 | device            |            10 |          10 | MATCH
+ repair_shop_project2_clean | 2026-12-13 18:20:25.032427-08 | part              |             8 |           8 | MATCH
+ repair_shop_project2_clean | 2026-12-13 18:20:25.032427-08 | service_ticket    |            20 |          20 | MATCH
+ repair_shop_project2_clean | 2026-12-13 18:20:25.032427-08 | status_history    |            63 |          63 | MATCH
+ repair_shop_project2_clean | 2026-12-13 18:20:25.032427-08 | technician        |             5 |           5 | MATCH
+ repair_shop_project2_clean | 2026-12-13 18:20:25.032427-08 | ticket_assignment |            21 |          21 | MATCH
+ repair_shop_project2_clean | 2026-12-13 18:20:25.032427-08 | ticket_part       |            26 |          26 | MATCH
+(8 rows)
+
+===== database/05_tests.sql
+psql:database/05_tests.sql:1: NOTICE:  table "test_results" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+psql:database/05_tests.sql:13: NOTICE:  table "counts_before" does not exist, skipping
+DROP TABLE
+SELECT 1
+CREATE FUNCTION
+ run_test 
+----------
+ 
+(1 row)
+
+ run_test 
+----------
+ 
+(1 row)
+
+ run_test 
+----------
+ 
+(1 row)
+
+ run_test 
+----------
+ 
+(1 row)
+
+ run_test 
+----------
+ 
+(1 row)
+
+ run_test 
+----------
+ 
+(1 row)
+
+ run_test 
+----------
+ 
+(1 row)
+
+ run_test 
+----------
+ 
+(1 row)
+
+ run_test 
+----------
+ 
+(1 row)
+
+       database_name        |      tested_at      | test_no |                       test_name                       |          requirement          |                               expected                               |                                                                   actual                                                                    | result |                                      test_sql                                      
+----------------------------+---------------------+---------+-------------------------------------------------------+-------------------------------+----------------------------------------------------------------------+---------------------------------------------------------------------------------------------------------------------------------------------+--------+------------------------------------------------------------------------------------
+ repair_shop_project2_clean | 2026-12-13 18:20:25 |       1 | Over-fulfilled part is rejected                       | Constraint violation (CHECK)  | ERROR 23514 check_violation [ck_ticket_part_fulfilled_range]         | ERROR 23514 [ck_ticket_part_fulfilled_range]: new row for relation "ticket_part" violates check constraint "ck_ticket_part_fulfilled_range" | PASS   | UPDATE ticket_part                                                                +
+                            |                     |         |                                                       |                               |                                                                      |                                                                                                                                             |        |          SET quantity_fulfilled = quantity_required + 1                           +
+                            |                     |         |                                                       |                               |                                                                      |                                                                                                                                             |        |        WHERE ticket_id = 1 AND part_id = 7
+ repair_shop_project2_clean | 2026-12-13 18:20:25 |       2 | Duplicate customer email is rejected                  | Constraint violation (UNIQUE) | ERROR 23505 unique_violation [uq_customer_email]                     | ERROR 23505 [uq_customer_email]: duplicate key value violates unique constraint "uq_customer_email"                                         | PASS   | INSERT INTO customer (customer_name, email)                                       +
+                            |                     |         |                                                       |                               |                                                                      |                                                                                                                                             |        |       VALUES ('Test Duplicate', 'avery.cole@example.com')
+ repair_shop_project2_clean | 2026-12-13 18:20:25 |       3 | Ticket for a missing device is rejected               | Foreign-key violation         | ERROR 23503 foreign_key_violation [fk_ticket_device]                 | ERROR 23503 [fk_ticket_device]: insert or update on table "service_ticket" violates foreign key constraint "fk_ticket_device"               | PASS   | INSERT INTO service_ticket (device_id, problem_description, priority)             +
+                            |                     |         |                                                       |                               |                                                                      |                                                                                                                                             |        |       VALUES (999999, 'Screen cracked', 'normal')
+ repair_shop_project2_clean | 2026-12-13 18:20:25 |       4 | Invalid priority is rejected                          | Invalid input                 | ERROR 23514 check_violation [ticket_priority_check]                  | ERROR 23514 [ticket_priority_check]: value for domain ticket_priority violates check constraint "ticket_priority_check"                     | PASS   | INSERT INTO service_ticket (device_id, problem_description, priority)             +
+                            |                     |         |                                                       |                               |                                                                      |                                                                                                                                             |        |       VALUES (1, 'Battery drains fast', 'critical')
+ repair_shop_project2_clean | 2026-12-13 18:20:25 |       5 | Blank problem description is rejected                 | Invalid input                 | ERROR 23514 check_violation [ck_ticket_problem_not_blank]            | ERROR 23514 [ck_ticket_problem_not_blank]: new row for relation "service_ticket" violates check constraint "ck_ticket_problem_not_blank"    | PASS   | INSERT INTO service_ticket (device_id, problem_description, priority)             +
+                            |                     |         |                                                       |                               |                                                                      |                                                                                                                                             |        |       VALUES (1, '   ', 'normal')
+ repair_shop_project2_clean | 2026-12-13 18:20:25 |       6 | Search with no matching ticket returns zero rows      | No-match query                | Succeeds and returns 0 rows                                          | Succeeded, returned: 0                                                                                                                      | PASS   | SELECT COUNT(*)::text                                                             +
+                            |                     |         |                                                       |                               |                                                                      |                                                                                                                                             |        |         FROM service_ticket AS t                                                  +
+                            |                     |         |                                                       |                               |                                                                      |                                                                                                                                             |        |         JOIN device AS d ON d.device_id = t.device_id                             +
+                            |                     |         |                                                       |                               |                                                                      |                                                                                                                                             |        |         JOIN customer AS c ON c.customer_id = d.customer_id                       +
+                            |                     |         |                                                       |                               |                                                                      |                                                                                                                                             |        |        WHERE c.customer_name ILIKE '%zzqx-no-such-customer%'                      +
+                            |                     |         |                                                       |                               |                                                                      |                                                                                                                                             |        |           OR d.brand ILIKE '%zzqx-no-such-customer%'                              +
+                            |                     |         |                                                       |                               |                                                                      |                                                                                                                                             |        |           OR COALESCE(d.model, '') ILIKE '%zzqx-no-such-customer%'                +
+                            |                     |         |                                                       |                               |                                                                      |                                                                                                                                             |        |           OR t.problem_description ILIKE '%zzqx-no-such-customer%'
+ repair_shop_project2_clean | 2026-12-13 18:20:25 |       7 | Updating the quantity recalculates fulfillment_status | Project 2 design improvement  | Succeeds and returns fulfilled                                       | Succeeded, returned: fulfilled                                                                                                              | PASS   | UPDATE ticket_part                                                                +
+                            |                     |         |                                                       |                               |                                                                      |                                                                                                                                             |        |          SET quantity_fulfilled = 2                                               +
+                            |                     |         |                                                       |                               |                                                                      |                                                                                                                                             |        |        WHERE ticket_id = 1 AND part_id = 7                                        +
+                            |                     |         |                                                       |                               |                                                                      |                                                                                                                                             |        |    RETURNING fulfillment_status
+ repair_shop_project2_clean | 2026-12-13 18:20:25 |       8 | Writing fulfillment_status directly is rejected       | Project 2 design improvement  | ERROR 428C9 generated_always (column can only be updated to DEFAULT) | ERROR 428C9: column "fulfillment_status" can only be updated to DEFAULT                                                                     | PASS   | UPDATE ticket_part                                                                +
+                            |                     |         |                                                       |                               |                                                                      |                                                                                                                                             |        |          SET fulfillment_status = 'fulfilled'                                     +
+                            |                     |         |                                                       |                               |                                                                      |                                                                                                                                             |        |        WHERE ticket_id = 1 AND part_id = 1
+ repair_shop_project2_clean | 2026-12-13 18:20:25 |       9 | Row counts and part quantities unchanged after tests  | Test cleanup                  | Succeeds and returns true                                            | Succeeded, returned: true                                                                                                                   | PASS   | SELECT (b.customers = (SELECT COUNT(*) FROM customer)                             +
+                            |                     |         |                                                       |                               |                                                                      |                                                                                                                                             |        |           AND b.tickets = (SELECT COUNT(*) FROM service_ticket)                   +
+                            |                     |         |                                                       |                               |                                                                      |                                                                                                                                             |        |           AND b.history_rows = (SELECT COUNT(*) FROM status_history)              +
+                            |                     |         |                                                       |                               |                                                                      |                                                                                                                                             |        |           AND b.part_quantities = (SELECT string_agg(quantity_fulfilled::text, ','+
+                            |                     |         |                                                       |                               |                                                                      |                                                                                                                                             |        |                                            ORDER BY ticket_id, part_id)           +
+                            |                     |         |                                                       |                               |                                                                      |                                                                                                                                             |        |                                      FROM ticket_part))::text                     +
+                            |                     |         |                                                       |                               |                                                                      |                                                                                                                                             |        |         FROM counts_before AS b
+(9 rows)
+

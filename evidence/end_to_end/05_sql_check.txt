@@ -1,0 +1,15 @@
+ ticket_id | device_id |           problem_description           | priority | current_status |         opened_at          | closed_at 
+-----------+-----------+-----------------------------------------+----------+----------------+----------------------------+-----------
+        24 |         3 | End-to-end test: tablet will not charge | high     | received       | 2026-12-13 18:27:14.572188 | 
+(1 row)
+
+ history_id | ticket_id | old_status | new_status |         changed_at         | changed_by_technician_id |      note      
+------------+-----------+------------+------------+----------------------------+--------------------------+----------------
+         64 |        24 |            | received   | 2026-12-13 18:27:14.572188 |                          | Ticket created
+(1 row)
+
+ tickets 
+---------
+      21
+(1 row)
+

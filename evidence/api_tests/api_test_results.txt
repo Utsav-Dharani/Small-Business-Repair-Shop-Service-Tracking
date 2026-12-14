@@ -1,0 +1,113 @@
+CSE 5720 Group 10 - Repair Shop API tests
+Run at   : 2026-12-13 17:36:27
+Backend  : http://127.0.0.1:8000
+Mode     : normal
+============================================================
+
+Test 1: Health check  [PASS]
+  Requirement : Successful read
+  Request     : GET /api/health
+  Expected    : HTTP 200, body has "status": "ok"
+  Actual      : HTTP 200, status ok
+  Response    : {"status": "ok", "note": "API is running; this endpoint does not check the database."}
+
+Test 2: List devices for the new-ticket form  [PASS]
+  Requirement : Successful read
+  Request     : GET /api/devices
+  Expected    : HTTP 200, at least 10 devices
+  Actual      : HTTP 200, 10 rows returned
+  Response    : [{"device_id": 1, "device_type": "phone", "brand": "Apple", "model": "iPhone 12", "customer_name": "Avery Cole"}, {"device_id": 2, "device_type": "laptop", "brand": "Dell", "model": "Latitude 5420", "customer_name": "Avery Cole"}, {"device_id": 3, "device_type": "tablet", "brand": "Samsung", "model": "Galaxy Tab S7", "customer_name": "Maya Reed"}, {"device_id": 4, "device_type": "desktop", "brand": "HP", "model": "Pavilion", "customer_name": "Noah Park"}, {"device_id": 5, "device_type": "phone", "brand": "Samsung", "model": "Galaxy S21", "customer_name": "Lena Brooks"}, {"device_id": 6, "devic ...(shortened)
+
+Test 3: List all tickets  [PASS]
+  Requirement : Successful read
+  Request     : GET /api/tickets
+  Expected    : HTTP 200, at least 20 tickets
+  Actual      : HTTP 200, 23 rows returned
+  Response    : [{"ticket_id": 26, "device_id": 1, "customer_name": "Avery Cole", "device_type": "phone", "brand": "Apple", "model": "iPhone 12", "problem_description": "API test ticket 2026-12-13 17:31:01: screen flickers after drop", "priority": "high", "current_status": "received", "opened_at": "2026-12-13T17:31:07.720761", "closed_at": null}, {"ticket_id": 22, "device_id": 1, "customer_name": "Avery Cole", "device_type": "phone", "brand": "Apple", "model": "iPhone 12", "problem_description": "string", "priority": "normal", "current_status": "received", "opened_at": "2026-12-05T20:53:08.882570", "closed_at ...(shortened)
+
+Test 4: Filter tickets by status  [PASS]
+  Requirement : Successful read (filter)
+  Request     : GET /api/tickets?status=waiting_for_parts
+  Expected    : HTTP 200, every row is waiting_for_parts
+  Actual      : HTTP 200, 3 rows, all waiting_for_parts
+  Response    : [{"ticket_id": 6, "device_id": 6, "customer_name": "Eli Stone", "device_type": "laptop", "brand": "Lenovo", "model": "ThinkPad T14", "problem_description": "Charger connection is intermittent", "priority": "normal", "current_status": "waiting_for_parts", "opened_at": "2026-11-29T20:47:13.528723", "closed_at": null}, {"ticket_id": 11, "device_id": 2, "customer_name": "Avery Cole", "device_type": "laptop", "brand": "Dell", "model": "Latitude 5420", "problem_description": "Charger and keyboard need replacement", "priority": "normal", "current_status": "waiting_for_parts", "opened_at": "2026-11-24 ...(shortened)
+
+Test 5: Search tickets by brand  [PASS]
+  Requirement : Successful read (search)
+  Request     : GET /api/tickets?search=Samsung
+  Expected    : HTTP 200, at least 1 matching ticket
+  Actual      : HTTP 200, 4 rows returned
+  Response    : [{"ticket_id": 5, "device_id": 5, "customer_name": "Lena Brooks", "device_type": "phone", "brand": "Samsung", "model": "Galaxy S21", "problem_description": "Battery drains quickly", "priority": "high", "current_status": "received", "opened_at": "2026-12-03T20:47:13.528723", "closed_at": null}, {"ticket_id": 12, "device_id": 3, "customer_name": "Maya Reed", "device_type": "tablet", "brand": "Samsung", "model": "Galaxy Tab S7", "problem_description": "Screen and charging connector need replacement", "priority": "low", "current_status": "in_repair", "opened_at": "2026-11-29T20:47:13.528723", "clo ...(shortened)
+
+Test 6: Search with no match  [PASS]
+  Requirement : No-match result
+  Request     : GET /api/tickets?search=zzqx-no-such-ticket
+  Expected    : HTTP 200, empty list []
+  Actual      : HTTP 200, 0 rows returned
+  Response    : []
+
+Test 7: Create a ticket for existing device 1  [PASS]
+  Requirement : Successful write
+  Request     : POST /api/tickets
+  Body        : {"device_id": 1, "problem_description": "API test ticket 2026-12-13 17:36:27: screen flickers after drop", "priority": "high"}
+  Expected    : HTTP 201, returns a ticket_id with status received
+  Actual      : HTTP 201, ticket_id 28 with status received
+  Response    : {"message": "Ticket created successfully", "ticket": {"ticket_id": 28, "device_id": 1, "problem_description": "API test ticket 2026-12-13 17:36:27: screen flickers after drop", "priority": "high", "current_status": "received", "opened_at": "2026-12-13T17:36:28.031643"}}
+
+Test 8: New ticket appears in search results  [PASS]
+  Requirement : Write is visible through read
+  Request     : GET /api/tickets?search=2026-12-13%2017%3A36%3A27
+  Expected    : HTTP 200, the ticket from Test 7 is returned
+  Actual      : HTTP 200, ticket_id 28 found
+  Response    : [{"ticket_id": 28, "device_id": 1, "customer_name": "Avery Cole", "device_type": "phone", "brand": "Apple", "model": "iPhone 12", "problem_description": "API test ticket 2026-12-13 17:36:27: screen flickers after drop", "priority": "high", "current_status": "received", "opened_at": "2026-12-13T17:36:28.031643", "closed_at": null}]
+
+Test 9: Missing problem description  [PASS]
+  Requirement : Missing input
+  Request     : POST /api/tickets
+  Body        : {"device_id": 1, "priority": "normal"}
+  Expected    : HTTP 422, validation error names the field
+  Actual      : HTTP 422, detail mentions 'problem_description'
+  Response    : {"detail": [{"type": "missing", "loc": ["body", "problem_description"], "msg": "Field required", "input": {"device_id": 1, "priority": "normal"}}]}
+
+Test 10: Missing device_id  [PASS]
+  Requirement : Missing input
+  Request     : POST /api/tickets
+  Body        : {"problem_description": "Will not charge", "priority": "normal"}
+  Expected    : HTTP 422, validation error names the field
+  Actual      : HTTP 422, detail mentions 'device_id'
+  Response    : {"detail": [{"type": "missing", "loc": ["body", "device_id"], "msg": "Field required", "input": {"problem_description": "Will not charge", "priority": "normal"}}]}
+
+Test 11: Blank problem description  [PASS]
+  Requirement : Invalid input
+  Request     : POST /api/tickets
+  Body        : {"device_id": 1, "problem_description": "   ", "priority": "normal"}
+  Expected    : HTTP 422, explains the description is blank
+  Actual      : HTTP 422, detail mentions 'cannot be blank'
+  Response    : {"detail": [{"type": "value_error", "loc": ["body", "problem_description"], "msg": "Value error, Problem description cannot be blank", "input": "   ", "ctx": {"error": {}}}]}
+
+Test 12: Invalid priority  [PASS]
+  Requirement : Invalid input
+  Request     : POST /api/tickets
+  Body        : {"device_id": 1, "problem_description": "Cracked screen", "priority": "critical"}
+  Expected    : HTTP 422, validation error names the field
+  Actual      : HTTP 422, detail mentions 'priority'
+  Response    : {"detail": [{"type": "literal_error", "loc": ["body", "priority"], "msg": "Input should be 'low', 'normal', 'high' or 'urgent'", "input": "critical", "ctx": {"expected": "'low', 'normal', 'high' or 'urgent'"}}]}
+
+Test 13: Invalid status filter  [PASS]
+  Requirement : Invalid input
+  Request     : GET /api/tickets?status=broken
+  Expected    : HTTP 422, validation error names the field
+  Actual      : HTTP 422, detail mentions 'status'
+  Response    : {"detail": [{"type": "literal_error", "loc": ["query", "status"], "msg": "Input should be 'received', 'diagnosing', 'waiting_for_parts', 'in_repair', 'ready_for_pickup', 'completed' or 'cancelled'", "input": "broken", "ctx": {"expected": "'received', 'diagnosing', 'waiting_for_parts', 'in_repair', 'ready_for_pickup', 'completed' or 'cancelled'"}}]}
+
+Test 14: Ticket for a device that does not exist  [PASS]
+  Requirement : Handled database error (foreign key)
+  Request     : POST /api/tickets
+  Body        : {"device_id": 999999, "problem_description": "Does not turn on", "priority": "normal"}
+  Expected    : HTTP 404, PostgreSQL rejects the foreign key; API returns "Device not found"
+  Actual      : HTTP 404, detail mentions 'Device not found'
+  Response    : {"detail": "Device not found. Select an existing device."}
+
+============================================================
+Summary: 14 PASS, 0 FAIL out of 14 tests
+Ticket created by Test 7: ticket_id 28 (use it in the end-to-end check)

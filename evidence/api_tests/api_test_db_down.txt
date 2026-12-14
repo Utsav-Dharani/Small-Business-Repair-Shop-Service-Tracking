@@ -1,0 +1,23 @@
+CSE 5720 Group 10 - Repair Shop API tests
+Run at   : 2026-12-13 18:14:36
+Backend  : http://127.0.0.1:8000
+Mode     : db-down
+============================================================
+
+Test 15: List tickets while PostgreSQL is stopped  [PASS]
+  Requirement : Handled database error (database unavailable)
+  Request     : GET /api/tickets
+  Expected    : HTTP 500, generic error message, no credentials or stack trace
+  Actual      : HTTP 500, no connection details or stack trace exposed
+  Response    : {"detail": "Unable to retrieve tickets. Please try again later."}
+
+Test 16: Create a ticket while PostgreSQL is stopped  [PASS]
+  Requirement : Handled database error (database unavailable)
+  Request     : POST /api/tickets
+  Body        : {"device_id": 1, "problem_description": "Database down test", "priority": "normal"}
+  Expected    : HTTP 500, generic error message, no credentials or stack trace
+  Actual      : HTTP 500, no connection details or stack trace exposed
+  Response    : {"detail": "Unable to create ticket. Please try again later."}
+
+============================================================
+Summary: 2 PASS, 0 FAIL out of 2 tests
