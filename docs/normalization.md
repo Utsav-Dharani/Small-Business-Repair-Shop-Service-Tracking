@@ -22,7 +22,7 @@ A functional dependency `X → Y` means that two rows agreeing on X must agree o
 
 ## Candidate keys
 
-A candidate key identifies a row uniquely and uses the smallest combination needed for uniqueness. Removing any attribute loses that guarantee. Braces below enclose one candidate key.
+A candidate key is a set of attributes that uniquely identifies a row. Every proper subset loses that guarantee. Candidate keys of the same relation can have different sizes. Braces below enclose one candidate key.
 
 | Relation | Candidate keys under the declared rules | Why each is minimal |
 |---|---|---|
@@ -57,11 +57,24 @@ In Project 2, the writer updates only `quantity_fulfilled`. The database recalcu
 | Form | Finding under the listed dependencies |
 |---|---|
 | First normal form (1NF) | Each field holds one value. A ticket that needs three different parts has three rows in `ticket_part`. Separate `ticket_assignment` and `status_history` rows represent multiple technicians and events. |
-| Second normal form (2NF) | Each non-key attribute depends on a whole candidate key. For example, repair quantities require both the ticket and the part. Catalog properties such as `part_name`, which depend on `part_id` alone, are stored in `part`. |
+| Second normal form (2NF) | No non-prime attribute depends on a proper subset of any candidate key under the listed rules. For example, repair quantities require both the ticket and the part. Catalog properties such as `part_name`, which depend on `part_id` alone, are stored in `part`. |
 | Third normal form (3NF) | In the five-column `ticket_part` relation, the key determines the quantities, which in turn determine the generated label. The quantity pair is not a superkey, and the label belongs to no candidate key. This dependency violates 3NF when the generated column is included. |
 | Boyce–Codd normal form (BCNF) | Every determinant of a nontrivial dependency must be a superkey. The seven other base tables satisfy this test for the listed dependencies. In `ticket_part`, unrelated repair lines can have identical quantity pairs. This prevents those quantities from being a superkey and leaves the five-column relation outside BCNF. |
 
 If only the four independently entered fields of `ticket_part` are considered, the ticket/part pair determines both quantities and the relation satisfies BCNF under the listed dependencies. The implemented schema keeps the fifth field for direct reads and gives PostgreSQL sole responsibility for calculating it.
+
+### BCNF decomposition of the fulfillment dependency
+
+A formal BCNF decomposition of the five-column `ticket_part` relation yields these two relations:
+
+| Theoretical relation | Attributes | Candidate key |
+|---|---|---|
+| Repair line | `ticket_id, part_id, quantity_required, quantity_fulfilled` | `(ticket_id, part_id)` |
+| Fulfillment label | `quantity_required, quantity_fulfilled, fulfillment_status` | `(quantity_required, quantity_fulfilled)` |
+
+The relations share the two quantities. Those quantities identify exactly one label, so joining the projections on both quantities reconstructs each original line with its correct status. The split is lossless and preserves both dependencies: the repair line determines its quantities in the first relation, and the quantities determine the status in the second. Both determinants are keys in their respective relations.
+
+Maintaining a lookup row for each quantity pair would add work whenever a new combination occurred. Project 2 implements the same deterministic classification with a generated column. The decomposition above explains the design tradeoff; the deployed schema contains one `ticket_part` table.
 
 ## Lossless join and dependency preservation
 
@@ -78,4 +91,4 @@ Consider a repair-line report with these columns: `ticket_id`, `part_id`, `part_
 
 ## AI provenance
 
-We built the repair-shop database and supplied our Project 1 and Project 2 schemas. During the project extension, we used ChatGPT for guidance on how to analyze the tables and to draft this document. Using our schemas, ChatGPT drafted the functional dependencies, checked the candidate keys and worked through the ticket-part closure. It also drafted the explanation of the normal forms and the BCNF decomposition. Our team ran a separate schema check in pgAdmin and observed all 30 items return MATCH. That check verified the database structure. The normalization conclusions are based on the dependencies and calculations shown above.
+We built the repair-shop database and supplied our Project 1 and Project 2 schemas. During the project extension, we used ChatGPT for guidance on how to analyze the tables and to draft this document. Using our schemas, ChatGPT drafted the functional dependencies, checked the candidate keys and worked through the ticket-part closure. It also drafted the explanation of the normal forms and the BCNF decomposition. Our team ran a separate schema check in pgAdmin and observed all 30 items return `MATCH`. That check verified the database structure. The normalization conclusions are based on the dependencies and calculations shown above.
