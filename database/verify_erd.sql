@@ -1,5 +1,4 @@
--- Step 1 only. Read-only check of the public schema in the Project 2 database.
--- Run the complete statement in pgAdmin Query Tool. Save its result grid as CSV.
+
 WITH project_tables(name) AS (
     VALUES ('customer'), ('device'), ('service_ticket'), ('technician'),
            ('part'), ('ticket_assignment'), ('ticket_part'), ('status_history')
