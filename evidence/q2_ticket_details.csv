@@ -1,0 +1,23 @@
+"ticket_id","customer_name","device_id","device_type","brand","model","current_status","technicians","outstanding_parts"
+1,"Avery Cole",1,"phone","Apple","iPhone 12","waiting_for_parts","Alex Rivera (lead), Sam Chen (support)","Phone screen (0/1, not_fulfilled), USB-C port (1/2, partial)"
+2,"Avery Cole",2,"laptop","Dell","Latitude 5420","in_repair","Alex Rivera (lead)",NULL
+3,"Maya Reed",3,"tablet","Samsung","Galaxy Tab S7","diagnosing","Alex Rivera (lead)","Tablet screen (0/1, not_fulfilled)"
+4,"Noah Park",4,"desktop","HP","Pavilion","in_repair","Alex Rivera (lead)",NULL
+5,"Lena Brooks",5,"phone","Samsung","Galaxy S21","received",NULL,"Phone battery (0/1, not_fulfilled)"
+6,"Eli Stone",6,"laptop","Lenovo","ThinkPad T14","waiting_for_parts","Sam Chen (lead)","Laptop charger (1/2, partial)"
+7,"Sofia Lane",7,"tablet","Apple","iPad 9","ready_for_pickup","Jordan Ellis (lead)",NULL
+8,"Owen Bell",8,"game_console","Nintendo","Switch","received","Casey Morgan (lead)",NULL
+9,"Maya Reed",9,"phone","Google","Pixel 6","received",NULL,"Phone battery (0/1, not_fulfilled)"
+10,"Avery Cole",1,"phone","Apple","iPhone 12","diagnosing","Casey Morgan (lead)","Phone screen (0/1, not_fulfilled)"
+11,"Avery Cole",2,"laptop","Dell","Latitude 5420","waiting_for_parts","Sam Chen (lead)","Laptop charger (1/2, partial), Laptop keyboard (0/1, not_fulfilled)"
+12,"Maya Reed",3,"tablet","Samsung","Galaxy Tab S7","in_repair","Jordan Ellis (lead)",NULL
+13,"Lena Brooks",5,"phone","Samsung","Galaxy S21","completed","Alex Rivera (lead)",NULL
+14,"Maya Reed",9,"phone","Google","Pixel 6","completed","Alex Rivera (lead)",NULL
+15,"Eli Stone",6,"laptop","Lenovo","ThinkPad T14","completed","Sam Chen (lead), Casey Morgan (support)",NULL
+16,"Avery Cole",2,"laptop","Dell","Latitude 5420","completed","Sam Chen (lead)",NULL
+17,"Sofia Lane",7,"tablet","Apple","iPad 9","completed","Jordan Ellis (lead), Casey Morgan (support)",NULL
+18,"Noah Park",4,"desktop","HP","Pavilion","completed","Casey Morgan (lead)",NULL
+19,"Owen Bell",8,"game_console","Nintendo","Switch","cancelled","Casey Morgan (lead)",NULL
+20,"Avery Cole",1,"phone","Apple","iPhone 12","cancelled","Alex Rivera (lead)",NULL
+21,"Avery Cole",1,"phone","Apple","iPhone 12","received",NULL,NULL
+22,"Avery Cole",1,"phone","Apple","iPhone 12","received",NULL,NULL

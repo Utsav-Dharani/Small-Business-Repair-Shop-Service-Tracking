@@ -1,0 +1,8 @@
+"ticket_id","device_id","current_status","priority"
+1,1,"waiting_for_parts","urgent"
+3,3,"diagnosing","high"
+5,5,"received","high"
+6,6,"waiting_for_parts","normal"
+9,9,"received","urgent"
+10,1,"diagnosing","normal"
+11,2,"waiting_for_parts","normal"

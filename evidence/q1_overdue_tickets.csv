@@ -1,0 +1,6 @@
+"ticket_id","customer_name","device_type","priority","current_status","opened_at"
+1,"Avery Cole","phone","urgent","waiting_for_parts","2026-11-23 20:47:13.528723"
+9,"Maya Reed","phone","urgent","received","2026-11-25 20:47:13.528723"
+2,"Avery Cole","laptop","high","in_repair","2026-11-26 20:47:13.528723"
+3,"Maya Reed","tablet","high","diagnosing","2026-11-27 20:47:13.528723"
+5,"Lena Brooks","phone","high","received","2026-12-03 20:47:13.528723"
