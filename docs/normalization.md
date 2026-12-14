@@ -78,4 +78,4 @@ Consider a repair-line report with these columns: `ticket_id`, `part_id`, `part_
 
 ## AI provenance
 
-ChatGPT assisted with drafting the dependency inventory, checking candidate keys and their closure, and explaining the normal forms and decomposition. Sources were Group 10’s Project 1 schema and the Project 2 schema in `database/01_schema.sql`.
+We built the repair-shop database and supplied our Project 1 and Project 2 schemas. During the project extension, we used ChatGPT for guidance on how to analyze the tables and to draft this document. Using our schemas, ChatGPT drafted the functional dependencies, checked the candidate keys and worked through the ticket-part closure. It also drafted the explanation of the normal forms and the BCNF decomposition. Our team ran a separate schema check in pgAdmin and observed all 30 items return MATCH. That check verified the database structure. The normalization conclusions are based on the dependencies and calculations shown above.
