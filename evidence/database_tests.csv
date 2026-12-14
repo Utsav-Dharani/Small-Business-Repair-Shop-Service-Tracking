@@ -1,0 +1,34 @@
+"database_name","tested_at","test_no","test_name","requirement","expected","actual","result","test_sql"
+"repair_shop_project2","2026-12-13 17:22:37",1,"Over-fulfilled part is rejected","Constraint violation (CHECK)","ERROR 23514 check_violation [ck_ticket_part_fulfilled_range]","ERROR 23514 [ck_ticket_part_fulfilled_range]: new row for relation ""ticket_part"" violates check constraint ""ck_ticket_part_fulfilled_range""","PASS","UPDATE ticket_part
+         SET quantity_fulfilled = quantity_required + 1
+       WHERE ticket_id = 1 AND part_id = 7"
+"repair_shop_project2","2026-12-13 17:22:37",2,"Duplicate customer email is rejected","Constraint violation (UNIQUE)","ERROR 23505 unique_violation [uq_customer_email]","ERROR 23505 [uq_customer_email]: duplicate key value violates unique constraint ""uq_customer_email""","PASS","INSERT INTO customer (customer_name, email)
+      VALUES ('Test Duplicate', 'avery.cole@example.com')"
+"repair_shop_project2","2026-12-13 17:22:37",3,"Ticket for a missing device is rejected","Foreign-key violation","ERROR 23503 foreign_key_violation [fk_ticket_device]","ERROR 23503 [fk_ticket_device]: insert or update on table ""service_ticket"" violates foreign key constraint ""fk_ticket_device""","PASS","INSERT INTO service_ticket (device_id, problem_description, priority)
+      VALUES (999999, 'Screen cracked', 'normal')"
+"repair_shop_project2","2026-12-13 17:22:37",4,"Invalid priority is rejected","Invalid input","ERROR 23514 check_violation [ticket_priority_check]","ERROR 23514 [ticket_priority_check]: value for domain ticket_priority violates check constraint ""ticket_priority_check""","PASS","INSERT INTO service_ticket (device_id, problem_description, priority)
+      VALUES (1, 'Battery drains fast', 'critical')"
+"repair_shop_project2","2026-12-13 17:22:37",5,"Blank problem description is rejected","Invalid input","ERROR 23514 check_violation [ck_ticket_problem_not_blank]","ERROR 23514 [ck_ticket_problem_not_blank]: new row for relation ""service_ticket"" violates check constraint ""ck_ticket_problem_not_blank""","PASS","INSERT INTO service_ticket (device_id, problem_description, priority)
+      VALUES (1, '   ', 'normal')"
+"repair_shop_project2","2026-12-13 17:22:37",6,"Search with no matching ticket returns zero rows","No-match query","Succeeds and returns 0 rows","Succeeded, returned: 0","PASS","SELECT COUNT(*)::text
+        FROM service_ticket AS t
+        JOIN device AS d ON d.device_id = t.device_id
+        JOIN customer AS c ON c.customer_id = d.customer_id
+       WHERE c.customer_name ILIKE '%zzqx-no-such-customer%'
+          OR d.brand ILIKE '%zzqx-no-such-customer%'
+          OR COALESCE(d.model, '') ILIKE '%zzqx-no-such-customer%'
+          OR t.problem_description ILIKE '%zzqx-no-such-customer%'"
+"repair_shop_project2","2026-12-13 17:22:37",7,"Updating the quantity recalculates fulfillment_status","Project 2 design improvement","Succeeds and returns fulfilled","Succeeded, returned: fulfilled","PASS","UPDATE ticket_part
+         SET quantity_fulfilled = 2
+       WHERE ticket_id = 1 AND part_id = 7
+   RETURNING fulfillment_status"
+"repair_shop_project2","2026-12-13 17:22:37",8,"Writing fulfillment_status directly is rejected","Project 2 design improvement","ERROR 428C9 generated_always (column can only be updated to DEFAULT)","ERROR 428C9: column ""fulfillment_status"" can only be updated to DEFAULT","PASS","UPDATE ticket_part
+         SET fulfillment_status = 'fulfilled'
+       WHERE ticket_id = 1 AND part_id = 1"
+"repair_shop_project2","2026-12-13 17:22:37",9,"Row counts and part quantities unchanged after tests","Test cleanup","Succeeds and returns true","Succeeded, returned: true","PASS","SELECT (b.customers = (SELECT COUNT(*) FROM customer)
+          AND b.tickets = (SELECT COUNT(*) FROM service_ticket)
+          AND b.history_rows = (SELECT COUNT(*) FROM status_history)
+          AND b.part_quantities = (SELECT string_agg(quantity_fulfilled::text, ','
+                                           ORDER BY ticket_id, part_id)
+                                     FROM ticket_part))::text
+        FROM counts_before AS b"
